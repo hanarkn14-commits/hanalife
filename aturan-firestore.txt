@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /rooms/{room}/pesan/{id} {
+      allow read: if request.auth != null && request.auth.token.email.split('@')[0] in room.split('_');
+      allow create: if request.auth != null
+        && request.auth.token.email.split('@')[0] in room.split('_')
+        && request.resource.data.dari == request.auth.token.email.split('@')[0];
+    }
+  }
+}
