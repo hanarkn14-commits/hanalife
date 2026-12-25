@@ -44,6 +44,9 @@ small{color:var(--pudar)}img{max-width:100%;border-radius:12px}.avatar{width:84p
 button.aktif,.kal button.aktif{background:var(--mawar);color:var(--putih)}progress{accent-color:var(--mawar);width:70%}
 #pesan{background:var(--pink);padding:12px;border-radius:12px;margin-bottom:12px}
 </style>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#F6D5DC">
 </head>
 <body>
 <nav id="menu" aria-label="Menu utama"></nav>
@@ -324,5 +327,6 @@ a.kartu:active,button:active,nav a:active{transform:scale(.94)}
   setTimeout(main, 1300);
 })();
 </script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
 </body>
 </html>
