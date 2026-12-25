@@ -284,5 +284,45 @@ const firebaseConfig = {
   auth.onAuthStateChanged(tampil);
 })();
 </script>
+<!-- ===== ANIMASI ===== -->
+<div id="pembuka" aria-hidden="true"><span>🌸</span>HANALIFE</div>
+<style>
+#pembuka{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--pink);font:500 2rem Fraunces,serif;color:var(--mawar);pointer-events:none;animation:hilang .5s 1.3s forwards}
+#pembuka span{font-size:4rem;animation:putar 1.3s ease-out}
+@keyframes hilang{to{opacity:0;visibility:hidden}}
+@keyframes putar{from{transform:rotate(-200deg) scale(0)}}
+@keyframes naik{from{opacity:0;transform:translateY(24px)}}
+@keyframes melayang{50%{transform:translateY(-10px) rotate(12deg)}}
+.masuk .kartu,.masuk header{animation:naik .5s backwards}
+.masuk .grid .kartu:nth-child(2n){animation-delay:.1s}
+.masuk .grid .kartu:nth-child(3n){animation-delay:.2s}
+header{position:relative}
+header::before,header::after{position:absolute;font-size:1.8rem;animation:melayang 3s ease-in-out infinite}
+header::before{content:'🌸';left:16px;bottom:18px}
+header::after{content:'✨';right:16px;top:45%;animation-delay:1s}
+.grid a[href]::before{display:block;font-size:1.8rem}
+a[href="#planner"].kartu::before{content:'📅'}
+a[href="#keuangan"].kartu::before{content:'💰'}
+a[href="#tabungan"].kartu::before{content:'🐷'}
+a[href="#sekolah"].kartu::before{content:'📚'}
+a[href="#jurnal"].kartu::before{content:'📝'}
+a[href="#impian"].kartu::before{content:'🌟'}
+a.kartu,button,nav a{transition:transform .2s,box-shadow .2s}
+a.kartu:hover{transform:translateY(-5px);box-shadow:0 10px 20px #a8485f33}
+a.kartu:active,button:active,nav a:active{transform:scale(.94)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#pembuka{display:none}}
+</style>
+<script>
+(() => {
+  const isi = document.querySelector('#isi');
+  let jeda;
+  const main = () => {
+    clearTimeout(jeda); isi.classList.add('masuk');
+    jeda = setTimeout(() => isi.classList.remove('masuk'), 900);
+  };
+  addEventListener('hashchange', main);
+  setTimeout(main, 1300);
+})();
+</script>
 </body>
 </html>
