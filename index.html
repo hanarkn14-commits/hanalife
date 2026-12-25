@@ -1,108 +1,332 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kalkulator</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#1f2a30">
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HANALIFE — My Personal Space</title>
+<meta name="claude:search" content="HANALIFE adalah dashboard ruang pribadi berbahasa Indonesia bernuansa soft pink dan cream. Pengguna bisa mengelola planner berkalender, keuangan, tabungan, sekolah, jurnal berfoto, impian, dan profil yang tersimpan di browser.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;margin:0;font-family:system-ui,sans-serif}
-body{height:100dvh;background:#1f2a30;color:#fff;display:flex;justify-content:center}
-section{display:none;width:100%;max-width:420px;height:100%;flex-direction:column;padding:16px;gap:10px}
-section.on{display:flex}
-input,button{font-size:18px;border:0;border-radius:14px;padding:14px}
-input{background:#fff;color:#111;min-width:0}
-button{background:#33444d;color:#fff}
-.utama{background:#e8a33d;color:#111}
-#layar{flex:1;display:flex;align-items:flex-end;justify-content:flex-end;font-size:52px;overflow:hidden}
-#tombol{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-#tombol button{font-size:26px;padding:20px 0}
-#pesan{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
-#pesan div{background:#33444d;padding:10px 14px;border-radius:14px;max-width:80%;align-self:flex-start;overflow-wrap:anywhere}
-#pesan div.saya{align-self:flex-end;background:#e8a33d;color:#111}
-.baris{display:flex;gap:8px}.baris input{flex:1}
-</style></head><body>
-<section id="kalk" class="on"><div id="layar">0</div><div id="tombol"></div></section>
-<section id="masuk"><h2>Masuk</h2>
-<input id="hp" type="tel" placeholder="Nomor HP (08…)">
-<input id="sandi" type="password" placeholder="Kata sandi (min. 6 karakter)">
-<button class="utama" id="bMasuk">Masuk</button><button id="bDaftar">Daftar akun baru</button><button class="kunci">Kembali</button></section>
-<section id="chat"><div class="baris"><input id="teman" type="tel" placeholder="Nomor HP teman"><button id="bBuka">Buka</button><button class="kunci">Kunci</button></div>
-<div id="pesan"></div><div class="baris"><input id="teks" placeholder="Tulis pesan" maxlength="1000"><button class="utama" id="bKirim">Kirim</button></div></section>
-
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--pink:#F6D5DC;--mawar:#A8485F;--krem:#FBF4EA;--putih:#fff;--teks:#4A3339;--pudar:#80666C}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--pink:#55333D;--mawar:#F0A9BA;--krem:#201719;--putih:#2D2124;--teks:#F8E9EC;--pudar:#C3A7AE}}
+:root[data-theme=dark]{color-scheme:dark;--pink:#55333D;--mawar:#F0A9BA;--krem:#201719;--putih:#2D2124;--teks:#F8E9EC;--pudar:#C3A7AE}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Nunito Sans',sans-serif;background:var(--krem);color:var(--teks)}
+h1,h2,.angka{font-family:Fraunces,Georgia,serif;font-weight:500}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;background:var(--putih);position:sticky;top:env(safe-area-inset-top,0px)}
+nav a{padding:9px 14px;border-radius:20px;color:inherit;text-decoration:none;font-weight:600;white-space:nowrap}
+nav a.aktif{background:var(--pink)}
+main{max-width:960px;margin:auto;padding:16px}
+header{background:var(--pink);border-radius:110px 110px 20px 20px;padding:40px 20px 24px;text-align:center}
+h1{font-size:clamp(1.7rem,6vw,2.6rem)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0}
+.kartu{background:var(--putih);border-radius:18px;padding:18px}
+a.kartu{color:inherit;text-decoration:none}
+.angka{font-size:1.6rem;color:var(--mawar)}
+h2{font-size:1.2rem;margin-bottom:10px}
+form,li{display:flex;gap:8px;align-items:center}
+input[type=text]{flex:1;min-width:0;padding:11px;border:1px solid var(--pink);border-radius:12px;background:var(--krem);color:var(--teks);font:inherit}
+button{border:0;border-radius:12px;padding:10px 14px;background:var(--pink);color:var(--teks);font:700 .9rem 'Nunito Sans',sans-serif;cursor:pointer}
+ul{list-style:none;padding:0}
+li{padding:10px 0;border-bottom:1px solid var(--pink)}
+li span{flex:1;overflow-wrap:anywhere}
+li.selesai span{text-decoration:line-through;color:var(--pudar)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--mawar)}
+.pudar{color:var(--pudar);margin-top:10px}
+:focus-visible{outline:2px solid var(--mawar)}
+[hidden]{display:none!important}
+form{flex-wrap:wrap;margin-bottom:8px}label{display:grid;gap:4px;flex:1 1 150px;font-weight:600;font-size:.85rem}
+input,select,textarea{padding:10px;border:1px solid var(--pink);border-radius:12px;background:var(--krem);color:var(--teks);font:inherit;width:100%;min-width:0}
+input[type=checkbox]{width:20px;flex:none}section{margin-bottom:12px}li div:not(.baris){flex:1;min-width:0;overflow-wrap:anywhere}li span{display:block;font-weight:600}
+small{color:var(--pudar)}img{max-width:100%;border-radius:12px}.avatar{width:84px;height:84px;border-radius:50%;object-fit:cover}
+.baris{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:8px 0}.baris input{flex:1;width:auto}
+.kal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.kal button{background:none;padding:8px 0}em{display:block;line-height:4px;font-style:normal}
+button.aktif,.kal button.aktif{background:var(--mawar);color:var(--putih)}progress{accent-color:var(--mawar);width:70%}
+#pesan{background:var(--pink);padding:12px;border-radius:12px;margin-bottom:12px}
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#F6D5DC">
+</head>
+<body>
+<nav id="menu" aria-label="Menu utama"></nav>
+<main><p id="pesan" role="alert" hidden></p><div id="isi"></div></main>
 <script>
-// 1. GANTI bagian ini dengan konfigurasi Firebase milikmu
-const firebaseConfig = {
-  apiKey: "ISI_DI_SINI",
-  authDomain: "ISI_DI_SINI",
-  projectId: "ISI_DI_SINI",
-  appId: "ISI_DI_SINI"
+const $=s=>document.querySelector(s);
+const hal={beranda:'Beranda',planner:'Planner',keuangan:'Keuangan',tabungan:'Tabungan',sekolah:'Sekolah',jurnal:'Jurnal',impian:'Impian',profil:'Profil'};
+const hariIni=()=>new Date().toLocaleDateString('en-CA');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rp=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
+const tgl=t=>t?new Date(t+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):'Tanpa tanggal';
+// Kolom: [kunci, label, tipe, pilihan]. Tanda ? pada tipe = boleh kosong.
+const S={
+ planner:['Kegiatan',[['teks','Kegiatan'],['tanggal','Tanggal','date'],['jam','Jam','time?']]],
+ uang:['Transaksi',[['jenis','Jenis','select',['Pemasukan','Pengeluaran']],['jumlah','Jumlah (Rp)','number'],['kategori','Kategori','select',['Uang saku','Usaha','Hadiah','Makanan','Transportasi','Sekolah','Belanja','Lainnya']],['tanggal','Tanggal','date'],['ket','Keterangan','text?']]],
+ tabungan:['Target tabungan',[['teks','Nama target'],['target','Target (Rp)','number'],['terkumpul','Sudah terkumpul (Rp)','number?']]],
+ jadwal:['Jadwal',[['hari','Hari','select',['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu']],['jam','Jam','time'],['teks','Mata pelajaran']]],
+ tugas:['Tugas',[['teks','Tugas'],['mapel','Mata pelajaran'],['tanggal','Deadline','date']]],
+ ujian:['Ujian',[['teks','Mata pelajaran'],['tanggal','Tanggal','date'],['ket','Materi','text?']]],
+ nilai:['Nilai',[['teks','Mata pelajaran'],['ket','Jenis penilaian'],['nilai','Nilai (0–100)','number']]],
+ jurnal:['Catatan',[['teks','Judul'],['tanggal','Tanggal','date'],['isi','Cerita','textarea'],['foto','Foto','file?']]],
+ impian:['Impian',[['teks','Impian'],['jenis','Jenis','select',['Target','Wishlist']],['tanggal','Deadline','date?'],['progres','Progres (%)','number?']]]
 };
-// 2. Kode rahasia: ketik angka ini lalu tekan =
-const KODE = "2580";
-
-const $ = id => document.getElementById(id);
-let auth, db, stop, ruang, ekspresi = "";
-try { firebase.initializeApp(firebaseConfig); auth = firebase.auth(); db = firebase.firestore();
-  auth.setPersistence(firebase.auth.Auth.Persistence.NONE); } catch (e) { console.warn(e); }
-
-function tampil(id) { document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === id)); }
-function kunci() {
-  if (stop) stop(); stop = ruang = null;
-  $("pesan").textContent = ""; $("teman").value = $("teks").value = $("sandi").value = "";
-  ekspresi = ""; $("layar").textContent = "0"; tampil("kalk");
-  if (auth) auth.signOut();
+let db={profil:{nama:'Hana',foto:'',tema:''}},rusak=false;
+for(const k in S)db[k]=[];
+try{
+ const m=localStorage.getItem('hanalife-data');
+ if(m)Object.assign(db,JSON.parse(m));
+ else{ // pindahkan rencana dari versi sebelumnya
+  for(const k of Object.keys(localStorage)){
+   const c=k.match(/^hanalife-(\d{4}-\d\d-\d\d)$/);
+   if(c)JSON.parse(localStorage.getItem(k)).forEach(r=>db.planner.push({...r,id:Date.now()+Math.random()+'',tanggal:c[1]}));
+  }
+ }
+}catch(e){rusak=true}
+let edit=null,pilih=hariIni(),bulan=new Date(),tab='jadwal',yakin='';
+function pesan(t){$('#pesan').textContent=t;$('#pesan').hidden=!t}
+function simpan(){
+ if(rusak){pesan('Penyimpanan tidak bisa dibaca. Perubahan tidak disimpan.');return false}
+ try{localStorage.setItem('hanalife-data',JSON.stringify(db));pesan('');return true}
+ catch(e){pesan('Gagal menyimpan. Penyimpanan penuh atau diblokir; coba hapus beberapa foto.');return false}
 }
-document.querySelectorAll(".kunci").forEach(b => b.onclick = kunci);
-document.addEventListener("visibilitychange", () => { if (document.hidden) kunci(); });
-
-["C","(",")","÷","7","8","9","×","4","5","6","-","1","2","3","+","0",".","⌫","="].forEach(t => {
-  const b = document.createElement("button"); b.textContent = t; if (t === "=") b.className = "utama";
-  b.onclick = () => {
-    if (t === "=") {
-      if (ekspresi === KODE) { ekspresi = ""; $("layar").textContent = "0"; return tampil("masuk"); }
-      try { const s = ekspresi.replace(/×/g,"*").replace(/÷/g,"/");
-        if (!/^[\d+\-*/().]+$/.test(s)) throw 0;
-        ekspresi = String(+Function("return " + s)().toFixed(8)); } catch { ekspresi = ""; return $("layar").textContent = "Error"; }
-    } else if (t === "C") ekspresi = "";
-    else if (t === "⌫") ekspresi = ekspresi.slice(0, -1);
-    else ekspresi += t;
-    $("layar").textContent = ekspresi || "0";
-  };
-  $("tombol").appendChild(b);
+function form(c,hanya,awal={}){
+ const lama=edit&&edit.c===c?db[c].find(x=>x.id===edit.id):null,v={...awal,...lama};
+ return `<form data-c="${c}">`+S[c][1].filter(f=>!hanya||hanya.includes(f[0])).map(([k,l,t='text',o])=>{
+  const w=t.endsWith('?')||(t==='file'),j=t.replace('?',''),a=`name="${k}"${w?'':' required'}`;
+  const x=j==='select'?`<select ${a}>${o.map(p=>`<option${v[k]===p?' selected':''}>${p}</option>`).join('')}</select>`
+   :j==='textarea'?`<textarea ${a} rows="4">${esc(v[k])}</textarea>`
+   :j==='file'?`<input type="file" name="${k}" accept="image/*">`
+   :`<input type="${j}" ${a} value="${esc(v[k])}"${j==='number'?` min="${k==='jumlah'||k==='target'?1:0}"${k==='nilai'||k==='progres'?' max="100"':''} step="any"`:''}>`;
+  return `<label>${l}${x}</label>`;
+ }).join('')+`<button>${lama?'Simpan perubahan':'Tambah'}</button>${lama?'<button type="button" data-a="batal">Batal</button>':''}</form>`;
+}
+const bar=p=>{p=Math.min(100,Math.max(0,Math.round(p)||0));return `<progress max="100" value="${p}"></progress> ${p}%`};
+function item(c,x){
+ let j=esc(x.teks),d='';
+ if(c==='planner')d=tgl(x.tanggal)+' '+esc(x.jam);
+ if(c==='uang'){j=(x.jenis==='Pemasukan'?'+':'−')+rp(x.jumlah);d=`${esc(x.kategori)}, ${tgl(x.tanggal)} ${esc(x.ket)}`}
+ if(c==='tabungan')d=`${rp(x.terkumpul)} dari ${rp(x.target)}<br>${bar(x.terkumpul/x.target*100)}<div class="baris"><input type="number" min="1" placeholder="Nominal" aria-label="Nominal tambahan"><button data-a="isi">Tambah saldo</button></div>`;
+ if(c==='jadwal')d=esc(x.hari)+', '+esc(x.jam);
+ if(c==='tugas')d=`${esc(x.mapel)}, deadline ${tgl(x.tanggal)}`;
+ if(c==='ujian')d=`${tgl(x.tanggal)} ${esc(x.ket)}`;
+ if(c==='nilai')d=`${esc(x.ket)}: <b>${esc(x.nilai)}</b>`;
+ if(c==='jurnal')d=`${tgl(x.tanggal)}<p>${esc(x.isi).replace(/\n/g,'<br>')}</p>${x.foto?`<img src="${esc(x.foto)}" alt="Foto catatan">`:''}`;
+ if(c==='impian')d=`${esc(x.jenis)}, ${tgl(x.tanggal)}<br>${bar(x.progres)}`;
+ const cek=c==='planner'||c==='tugas';
+ return `<li data-c="${c}" data-id="${esc(x.id)}" class="${cek&&x.selesai?'selesai':''}">${cek?`<input type="checkbox" aria-label="Tandai selesai"${x.selesai?' checked':''}>`:''}<div><span>${j}</span><small>${d}</small></div><button data-a="ubah">Ubah</button><button data-a="hapus">${yakin===x.id?'Yakin?':'Hapus'}</button></li>`;
+}
+const daftar=(c,a)=>a.length?`<ul>${a.map(x=>item(c,x)).join('')}</ul>`:'<p class="pudar">Belum ada data. Isi formulir untuk menambah.</p>';
+const kotak=(j,isi)=>`<section class="kartu"><h2>${j}</h2>${isi}</section>`;
+const urut=(c,k,turun)=>[...db[c]].sort((a,b)=>String(a[k]||'~').localeCompare(String(b[k]||'~'))*(turun?-1:1));
+const total=j=>db.uang.filter(x=>x.jenis===j).reduce((s,x)=>s+Number(x.jumlah),0);
+const saldo=()=>total('Pemasukan')-total('Pengeluaran');
+function kalender(){
+ const y=bulan.getFullYear(),m=bulan.getMonth();
+ let h=`<div class="baris"><button data-a="bln" data-n="-1">Sebelumnya</button><b>${bulan.toLocaleDateString('id-ID',{month:'long',year:'numeric'})}</b><button data-a="bln" data-n="1">Berikutnya</button></div><div class="kal">`+['Min','Sen','Sel','Rab','Kam','Jum','Sab'].map(d=>`<small>${d}</small>`).join('')+'<i></i>'.repeat(new Date(y,m,1).getDay());
+ for(let d=1;d<=new Date(y,m+1,0).getDate();d++){
+  const t=new Date(y,m,d).toLocaleDateString('en-CA');
+  h+=`<button data-a="hari" data-t="${t}" class="${t===pilih?'aktif':''}">${d}${db.planner.some(x=>x.tanggal===t)?'<em>•</em>':''}</button>`;
+ }
+ return h+'</div>';
+}
+const halaman={
+ beranda(){
+  const jam=new Date().getHours(),p=db.profil,h=db.planner.filter(x=>x.tanggal===hariIni());
+  const k=[['planner','Rencana',h.filter(x=>!x.selesai).length+' tersisa'],['keuangan','Saldo',rp(saldo())],['tabungan','Tabungan',rp(db.tabungan.reduce((s,x)=>s+Number(x.terkumpul||0),0))],['sekolah','Tugas sekolah',db.tugas.filter(x=>!x.selesai).length],['jurnal','Jurnal',db.jurnal.length+' catatan'],['impian','Impian',db.impian.length]];
+  return `<header>${p.foto?`<img class="avatar" src="${esc(p.foto)}" alt="Foto profil">`:''}<h1>Selamat ${jam<11?'pagi':jam<15?'siang':jam<18?'sore':'malam'}, ${esc(p.nama)}</h1><p>${new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p></header><div class="grid">${k.map(([a,j,v])=>`<a class="kartu" href="#${a}">${j}<div class="angka">${v}</div></a>`).join('')}</div>`+kotak('Rencana hari ini',form('planner',['teks'],{tanggal:hariIni()})+daftar('planner',h));
+ },
+ planner:()=>kotak('Kalender',kalender())+kotak('Kegiatan '+tgl(pilih),form('planner',0,{tanggal:pilih})+daftar('planner',urut('planner','jam').filter(x=>x.tanggal===pilih))),
+ keuangan:()=>kotak('Saldo',`<div class="angka">${rp(saldo())}</div><p>Masuk ${rp(total('Pemasukan'))}, keluar ${rp(total('Pengeluaran'))}</p>`)+kotak('Catat transaksi',form('uang',0,{tanggal:hariIni()}))+kotak('Riwayat',daftar('uang',urut('uang','tanggal',1))),
+ tabungan:()=>kotak('Target tabungan',form('tabungan')+daftar('tabungan',db.tabungan)),
+ sekolah:()=>`<div class="baris">${['jadwal','tugas','ujian','nilai'].map(t=>`<button data-a="tab" data-n="${t}" class="${t===tab?'aktif':''}">${S[t][0]}</button>`).join('')}</div>`+kotak(S[tab][0],form(tab)+daftar(tab,tab==='jadwal'?[...db.jadwal].sort((a,b)=>{const o=S.jadwal[1][0][3];return o.indexOf(a.hari)-o.indexOf(b.hari)||a.jam.localeCompare(b.jam)}):urut(tab,'tanggal'))),
+ jurnal:()=>kotak('Tulis catatan',form('jurnal',0,{tanggal:hariIni()}))+kotak('Catatanku',daftar('jurnal',urut('jurnal','tanggal',1))),
+ impian:()=>kotak('Impian dan wishlist',form('impian')+daftar('impian',urut('impian','tanggal'))),
+ profil(){
+  const p=db.profil;
+  return kotak('Profil dan pengaturan',`${p.foto?`<img class="avatar" src="${esc(p.foto)}" alt="Foto profil"><button data-a="hapusfoto">Hapus foto</button>`:''}<form data-c="profil"><label>Nama<input name="nama" required value="${esc(p.nama)}"></label><label>Foto profil<input type="file" name="foto" accept="image/*"></label><label>Tema<select name="tema">${[['','Ikuti perangkat'],['light','Terang'],['dark','Gelap']].map(([v,n])=>`<option value="${v}"${p.tema===v?' selected':''}>${n}</option>`).join('')}</select></label><button>Simpan profil</button></form>`);
+ }
+};
+const temaAsli=document.documentElement.dataset.theme;
+const kini=()=>hal[location.hash.slice(1)]?location.hash.slice(1):'beranda';
+function gambar(){
+ const t=db.profil.tema||temaAsli;
+ if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;
+ $('#isi').innerHTML=halaman[kini()]();
+ $('#menu').innerHTML=Object.entries(hal).map(([h,n])=>`<a href="#${h}" class="${h===kini()?'aktif':''}">${n}</a>`).join('');
+}
+// Perkecil foto agar muat di penyimpanan browser
+async function kecil(f){
+ const b=await createImageBitmap(f),s=Math.min(1,700/Math.max(b.width,b.height)),k=document.createElement('canvas');
+ k.width=b.width*s;k.height=b.height*s;k.getContext('2d').drawImage(b,0,0,k.width,k.height);
+ return k.toDataURL('image/jpeg',.7);
+}
+document.addEventListener('submit',async e=>{
+ e.preventDefault();
+ const f=e.target,c=f.dataset.c,v=Object.fromEntries(new FormData(f)),lama=JSON.stringify(db);
+ const tombol=f.querySelector('button');tombol.disabled=true;
+ try{if(v.foto&&v.foto.size)v.foto=await kecil(v.foto);else delete v.foto}
+ catch(err){tombol.disabled=false;return pesan('Foto tidak bisa dibaca. Pilih file JPG atau PNG.')}
+ if(c==='profil')Object.assign(db.profil,v);
+ else{
+  const x=edit&&edit.c===c&&db[c].find(y=>y.id===edit.id);
+  if(x)Object.assign(x,v);else db[c].push({...v,id:Date.now()+''});
+  if(c==='planner')pilih=v.tanggal||pilih;
+ }
+ if(!simpan()&&!rusak){db=JSON.parse(lama);tombol.disabled=false;return}
+ edit=null;gambar();
 });
-
-const nomor = v => v.replace(/\D/g, "").replace(/^0/, "62");
-const saya = () => auth.currentUser.email.split("@")[0];
-
-async function akses(daftar) {
-  if (!auth) return alert("Firebase belum diisi.");
-  const hp = nomor($("hp").value), sandi = $("sandi").value;
-  if (hp.length < 10 || sandi.length < 6) return alert("Nomor atau kata sandi terlalu pendek.");
-  try {
-    await auth[daftar ? "createUserWithEmailAndPassword" : "signInWithEmailAndPassword"](hp + "@chat.app", sandi);
-    $("sandi").value = ""; tampil("chat");
-  } catch (e) { alert("Gagal: " + e.code); }
-}
-$("bMasuk").onclick = () => akses(false);
-$("bDaftar").onclick = () => akses(true);
-
-$("bBuka").onclick = () => {
-  const t = nomor($("teman").value);
-  if (t.length < 10 || t === saya()) return alert("Isi nomor temanmu.");
-  if (stop) stop();
-  ruang = db.collection("rooms").doc([saya(), t].sort().join("_")).collection("pesan");
-  stop = ruang.orderBy("waktu").limitToLast(100).onSnapshot(snap => {
-    $("pesan").textContent = "";
-    snap.forEach(d => { const m = document.createElement("div"); m.textContent = d.data().teks;
-      if (d.data().dari === saya()) m.className = "saya"; $("pesan").appendChild(m); });
-    $("pesan").scrollTop = $("pesan").scrollHeight;
-  }, e => alert("Tidak bisa membuka: " + e.code));
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const a=b.dataset.a,li=b.closest('li'),c=li&&li.dataset.c,x=li&&db[c].find(y=>y.id===li.dataset.id);
+ if(a!=='hapus')yakin='';
+ if(a==='batal')edit=null;
+ if(a==='ubah')edit={c,id:x.id};
+ if(a==='hapus'){if(yakin!==x.id)yakin=x.id;else{db[c]=db[c].filter(y=>y!==x);yakin='';edit=null;simpan()}}
+ if(a==='isi'){const n=Number(li.querySelector('input[type=number]').value);if(!(n>0))return pesan('Isi nominal lebih dari 0.');x.terkumpul=Number(x.terkumpul||0)+n;simpan()}
+ if(a==='bln')bulan=new Date(bulan.getFullYear(),bulan.getMonth()+Number(b.dataset.n),1);
+ if(a==='hari'){pilih=b.dataset.t;edit=null}
+ if(a==='tab'){tab=b.dataset.n;edit=null}
+ if(a==='hapusfoto'){db.profil.foto='';simpan()}
+ gambar();
+ if(a==='ubah')$(`form[data-c="${c}"]`)?.scrollIntoView({block:'center'});
+});
+document.addEventListener('change',e=>{
+ if(e.target.type!=='checkbox')return;
+ const li=e.target.closest('li');
+ db[li.dataset.c].find(y=>y.id===li.dataset.id).selesai=e.target.checked;simpan();gambar();
+});
+addEventListener('hashchange',()=>{edit=null;yakin='';gambar()});
+gambar();
+if(rusak)pesan('Penyimpanan browser tidak bisa dibaca, jadi perubahan tidak akan tersimpan.');
+</script>
+<!-- ===== FIREBASE ===== -->
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCuW4J1fr45alUJsD2yA052IcEIfKFZmyU",
+  authDomain: "hanalife-66fa5.firebaseapp.com",
+  projectId: "hanalife-66fa5",
+  storageBucket: "hanalife-66fa5.firebasestorage.app",
+  messagingSenderId: "746789842311",
+  appId: "1:746789842311:web:41b6f70ecd78b8a038b722"
 };
-$("bKirim").onclick = () => {
-  const teks = $("teks").value.trim();
-  if (!ruang || !teks) return;
-  ruang.add({ teks, dari: saya(), waktu: firebase.firestore.FieldValue.serverTimestamp() }).catch(e => alert(e.code));
-  $("teks").value = "";
-};
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
-</script></body></html>
+(() => {
+  const panel = document.createElement('section');
+  panel.className = 'kartu';
+  document.querySelector('main').append(panel);
+  const atur = () => panel.hidden = location.hash !== '#profil';
+  addEventListener('hashchange', atur); atur();
+  const judul = '<h2>Akun dan cloud</h2>';
+  if (!window.firebase || !firebaseConfig.apiKey) {
+    panel.innerHTML = judul + '<p>Firebase belum aktif. Periksa firebaseConfig dan koneksi internet.</p>';
+    return;
+  }
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth(), fs = firebase.firestore();
+  let status = '', yakin = '', sibuk = false;
+
+  function tampil() {
+    const u = auth.currentUser;
+    panel.innerHTML = judul + (u
+      ? `<p>Masuk sebagai ${esc(u.email)}</p><div class="baris">
+         <button data-b="unggah">${yakin === 'unggah' ? 'Yakin timpa cloud?' : 'Cadangkan ke cloud'}</button>
+         <button data-b="ambil">${yakin === 'ambil' ? 'Yakin timpa perangkat?' : 'Pulihkan dari cloud'}</button>
+         <button data-b="keluar">Keluar</button></div>`
+      : `<div class="baris"><input id="email" type="email" placeholder="Email" aria-label="Email">
+         <input id="sandi" type="password" placeholder="Kata sandi (min. 6)" aria-label="Kata sandi"></div>
+         <div class="baris"><button data-b="masuk">Masuk</button><button data-b="daftar">Daftar</button></div>`)
+      + `<p role="status">${esc(status)}</p>`;
+  }
+  const ref = () => fs.collection('users').doc(auth.currentUser.uid).collection('data');
+
+  async function unggah() {
+    const baru = { profil: { jenis_data: 'profil', isi: db.profil } };
+    for (const c in S) db[c].forEach(x => baru[c + '_' + x.id] = { jenis_data: c, isi: x });
+    const lama = await ref().get({ source: 'server' });
+    for (const id in baru) await ref().doc(id).set(baru[id]);
+    for (const d of lama.docs) if (!baru[d.id]) await d.ref.delete();
+    status = 'Data sudah dicadangkan.';
+  }
+  async function ambil() {
+    const hasil = await ref().get({ source: 'server' });
+    if (hasil.empty) { status = 'Cloud masih kosong. Data perangkat tidak diubah.'; return; }
+    const baru = { profil: db.profil };
+    for (const c in S) baru[c] = [];
+    hasil.forEach(d => {
+      const { jenis_data, isi } = d.data();
+      if (jenis_data === 'profil') baru.profil = isi;
+      else if (S[jenis_data]) baru[jenis_data].push(isi);
+    });
+    // simpan salinan data perangkat sebelum diganti
+    localStorage.setItem('hanalife-cadangan', localStorage.getItem('hanalife-data') || '');
+    const sebelum = db;
+    db = baru;
+    if (!simpan()) { db = sebelum; throw new Error('Penyimpanan perangkat penuh.'); }
+    gambar();
+    status = 'Data dipulihkan dari cloud.';
+  }
+  panel.addEventListener('click', async e => {
+    const a = e.target.dataset.b;
+    if (!a || sibuk) return;
+    if ((a === 'unggah' || a === 'ambil') && yakin !== a) { yakin = a; tampil(); return; }
+    const email = panel.querySelector('#email')?.value.trim(), sandi = panel.querySelector('#sandi')?.value;
+    sibuk = true; yakin = ''; status = 'Memproses...';
+    panel.querySelector('[role=status]').textContent = status;
+    try {
+      if (a === 'masuk') await auth.signInWithEmailAndPassword(email, sandi);
+      if (a === 'daftar') await auth.createUserWithEmailAndPassword(email, sandi);
+      if (a === 'keluar') await auth.signOut();
+      if (a === 'unggah') await unggah();
+      if (a === 'ambil') await ambil();
+      if (status === 'Memproses...') status = '';
+    } catch (err) { status = 'Gagal: ' + (err.code || err.message); }
+    sibuk = false; tampil();
+  });
+  auth.onAuthStateChanged(tampil);
+})();
+</script>
+<!-- ===== ANIMASI ===== -->
+<div id="pembuka" aria-hidden="true"><span>🌸</span>HANALIFE</div>
+<style>
+#pembuka{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--pink);font:500 2rem Fraunces,serif;color:var(--mawar);pointer-events:none;animation:hilang .5s 1.3s forwards}
+#pembuka span{font-size:4rem;animation:putar 1.3s ease-out}
+@keyframes hilang{to{opacity:0;visibility:hidden}}
+@keyframes putar{from{transform:rotate(-200deg) scale(0)}}
+@keyframes naik{from{opacity:0;transform:translateY(24px)}}
+@keyframes melayang{50%{transform:translateY(-10px) rotate(12deg)}}
+.masuk .kartu,.masuk header{animation:naik .5s backwards}
+.masuk .grid .kartu:nth-child(2n){animation-delay:.1s}
+.masuk .grid .kartu:nth-child(3n){animation-delay:.2s}
+header{position:relative}
+header::before,header::after{position:absolute;font-size:1.8rem;animation:melayang 3s ease-in-out infinite}
+header::before{content:'🌸';left:16px;bottom:18px}
+header::after{content:'✨';right:16px;top:45%;animation-delay:1s}
+.grid a[href]::before{display:block;font-size:1.8rem}
+a[href="#planner"].kartu::before{content:'📅'}
+a[href="#keuangan"].kartu::before{content:'💰'}
+a[href="#tabungan"].kartu::before{content:'🐷'}
+a[href="#sekolah"].kartu::before{content:'📚'}
+a[href="#jurnal"].kartu::before{content:'📝'}
+a[href="#impian"].kartu::before{content:'🌟'}
+a.kartu,button,nav a{transition:transform .2s,box-shadow .2s}
+a.kartu:hover{transform:translateY(-5px);box-shadow:0 10px 20px #a8485f33}
+a.kartu:active,button:active,nav a:active{transform:scale(.94)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#pembuka{display:none}}
+</style>
+<script>
+(() => {
+  const isi = document.querySelector('#isi');
+  let jeda;
+  const main = () => {
+    clearTimeout(jeda); isi.classList.add('masuk');
+    jeda = setTimeout(() => isi.classList.remove('masuk'), 900);
+  };
+  addEventListener('hashchange', main);
+  setTimeout(main, 1300);
+})();
+</script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
+</body>
+</html>
